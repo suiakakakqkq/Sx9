@@ -1,0 +1,172 @@
+-- RtxDesyncV2 (reconstruído / limpo)
+local fenv = getfenv()
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- remove GUI antiga se existir
+if CoreGui:FindFirstChild("RtxDesyncV2") then
+	CoreGui.RtxDesyncV2:Destroy()
+end
+
+-- cria GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "s2xf Ass Dicker"
+screenGui.Parent = CoreGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 160, 0, 130)
+frame.Position = UDim2.new(0.78, 0, 0.45, 0)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BackgroundTransparency = 0.35
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Parent = frame
+title.Text = "s2xf Ass Desync:)"
+title.Font = Enum.Font.Code
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextSize = 20
+title.BackgroundTransparency = 1
+title.Position = UDim2.new(0, 0, 0, 5)
+title.Size = UDim2.new(1, 0, 0, 25)
+
+local function makeButton(text, y)
+	local btn = Instance.new("TextButton")
+	btn.Parent = frame
+	btn.Size = UDim2.new(0.9, 0, 0, 35)
+	btn.Position = UDim2.new(0.05, 0, y, 0)
+	btn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+	btn.Text = text
+	btn.Font = Enum.Font.Code
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.TextSize = 17
+	btn.BorderSizePixel = 0
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.Parent = btn
+	btnCorner.CornerRadius = UDim.new(0, 8)
+	local stroke = Instance.new("UIStroke")
+	stroke.Parent = btn
+	stroke.Thickness = 1.5
+	stroke.Color = Color3.fromRGB(60, 60, 60)
+	return btn
+end
+
+local btnDesync = makeButton("Desync V2", 0.25)
+local btnUnwalk = makeButton("Unwalk Anim", 0.65)
+
+-- lista de flags (nome => valor) baseada no seu script original
+local flags = {
+	["GameNetPVHeaderRotationalVelocityZeroCutoffExponent"] = "-5000",
+	["LargeReplicatorWrite5"] = "true",
+	["LargeReplicatorEnabled9"] = "true",
+	["AngularVelociryLimit"] = "360",
+	["TimestepArbiterVelocityCriteriaThresholdTwoDt"] = "2147483646",
+	["S2PhysicsSenderRate"] = "15000",
+	["DisableDPIScale"] = "true",
+	["MaxDataPacketPerSend"] = "2147483647",
+	["ServerMaxBandwith"] = "52",
+	["PhysicsSenderMaxBandwidthBps"] = "20000",
+	["MaxTimestepMultiplierBuoyancy"] = "2147483647",
+	["SimOwnedNOUCountThresholdMillionth"] = "2147483647",
+	["MaxMissedWorldStepsRemembered"] = "-2147483648",
+	["CheckPVDifferencesForInterpolationMinVelThresholdStudsPerSecHundredth"] = "1",
+	["StreamJobNOUVolumeLengthCap"] = "2147483647",
+	["DebugSendDistInSteps"] = "-2147483648",
+	["MaxTimestepMultiplierAcceleration"] = "2147483647",
+	["LargeReplicatorRead5"] = "true",
+	["SimExplicitlyCappedTimestepMultiplier"] = "2147483646",
+	["GameNetDontSendRedundantNumTimes"] = "1",
+	["CheckPVLinearVelocityIntegrateVsDeltaPositionThresholdPercent"] = "1",
+	["CheckPVCachedRotVelThresholdPercent"] = "10",
+	["LargeReplicatorSerializeRead3"] = "true",
+	["ReplicationFocusNouExtentsSizeCutoffForPauseStuds"] = "2147483647",
+	["NextGenReplicatorEnabledWrite4"] = "true",
+	["CheckPVDifferencesForInterpolationMinRotVelThresholdRadsPerSecHundredth"] = "1",
+	["GameNetDontSendRedundantDeltaPositionMillionth"] = "1",
+	["InterpolationFrameVelocityThresholdMillionth"] = "5",
+	["StreamJobNOUVolumeCap"] = "2147483647",
+	["InterpolationFrameRotVelocityThresholdMillionth"] = "5",
+	["WorldStepMax"] = "30",
+	["TimestepArbiterHumanoidLinearVelThreshold"] = "1",
+	["InterpolationFramePositionThresholdMillionth"] = "5",
+	["TimestepArbiterHumanoidTurningVelThreshold"] = "1",
+	["MaxTimestepMultiplierContstraint"] = "2147483647",
+	["GameNetPVHeaderLinearVelocityZeroCutoffExponent"] = "-5000",
+	["CheckPVCachedVelThresholdPercent"] = "10",
+	["TimestepArbiterOmegaThou"] = "1073741823",
+	["MaxAcceptableUpdateDelay"] = "1",
+	["LargeReplicatorSerializeWrite4"] = "true",
+}
+
+-- botão Desync: tenta aplicar todas as flags com pcall (mantendo seu padrão original)
+btnDesync.MouseButton1Click:Connect(function()
+	for name, value in pairs(flags) do
+		pcall(function()
+			fenv.setfflag(name, value)
+		end)
+	end
+
+	-- chamadas adicionais do script original
+	pcall(function() fenv.gethidden(workspace, "RejectCharacterDeletions") end)
+	pcall(function() fenv.replicatesignal(LocalPlayer.ConnectDiedSignalBackend) end)
+
+	-- espera 4.9s e replica signal Kill (igual ao original)
+	task.spawn(function()
+		task.wait(4.9)
+		pcall(function() fenv.replicatesignal(LocalPlayer.Kill) end)
+	end)
+end)
+
+-- Unwalk Anim: para todas as animações e trava a velocidade para 0
+-- evita múltiplas conexões Heartbeat re-criadas
+local unwalkConnection
+btnUnwalk.MouseButton1Click:Connect(function()
+	local char = LocalPlayer.Character
+	if not char then return end
+
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	if not humanoid then return end
+
+	local animator = humanoid:FindFirstChildWhichIsA("Animator")
+	if not animator then return end
+
+	-- para todas as tracks existentes imediatamente
+	for _, track in pairs(animator:GetPlayingAnimationTracks()) do
+		track:Stop()
+		track:AdjustSpeed(0)
+	end
+
+	-- se já houver uma conexão anterior, desconecta pra não acumular
+	if unwalkConnection then
+		unwalkConnection:Disconnect()
+		unwalkConnection = nil
+	end
+
+	-- reconstrói uma conexão heartbeat que garante que animações não toquem novamente
+	unwalkConnection = RunService.Heartbeat:Connect(function()
+		-- protege caso personagem/morto/desaparecido
+		if not LocalPlayer.Character then
+			unwalkConnection:Disconnect()
+			unwalkConnection = nil
+			return
+		end
+		local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if not hum then return end
+		local anim = hum:FindFirstChildWhichIsA("Animator")
+		if not anim then return end
+
+		for _, t in pairs(anim:GetPlayingAnimationTracks()) do
+			t:Stop()
+			t:AdjustSpeed(0)
+		end
+	end)
+end)
